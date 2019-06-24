@@ -29,8 +29,10 @@ Edit the Path to show to the Oracle DB home bin directory: E:\app\oracle\product
 * @cat_owb > USERS
 * @reset_owbcc_home > set the oracle home path of the new stand alone OWB client with opposite slices. E.g. E:/app/oracle/product/11.2.0/owbclient/
 4. As sysadm unlock and change the passwords of owbsys and owbsys_audit
-* alter user owbsys identified by "*******" account unlock;
-* alter user owbsys_audit identified by "******" account unlock;
+``` 
+alter user owbsys identified by "*******" account unlock;
+alter user owbsys_audit identified by "******" account unlock;
+```
 
 # 3. Setup a new Workspace
 1. Open the Repository Assistant (Start menu -> Oracle Home (of the new OWB client) -> Warehouse Builder -> Administration -> Repository Assistant)
@@ -62,8 +64,8 @@ Taking option 1:
 
 # 4. Solve the incompatibility issues if using the greater version of Client than the db.
 
-# In Oracle Home of the Client, under owb/bin/admin/ edit the **Compatibily.Properties** file to look like that:
-
+1. In Oracle Home of the Client, under owb/bin/admin/ edit the **Compatibily.Properties** file to look like that:
+```
 ClientVersion = 11.2.0.1.0
 MinReposVersion = 11.2.0.1.0
 Features = 4335987675
@@ -72,78 +74,53 @@ MinRuntimePlatformVersion = 11.2.0.1.0
 ADElabel = OWB_11.2.0.3.0.X64_GENERIC_111122.2145
 OverrideRepositoryVersionCheck=true
 OverrideRuntimeVersionCheck=true
+```
 
-# Also edit the **Preference.Properties** by making sure you set OverrideRuntimeVersionCheck=true and OverrideRepositoryVersionCheck=true
+2. Also edit the **Preference.Properties** by making sure you set OverrideRuntimeVersionCheck=true and OverrideRepositoryVersionCheck=true
 Under "#Locally Cached Preferences": For REPOS_DB_VERSION_ALLOWED property, the valid values are: Oracle 11g, Oracle 10g. You can list both to allow OWB connect to Repository on Oracle 10g and 11g. e.g. REPOS_DB_VERSION_ALLOWED=Oracle 11g, Oracle 10g
-
+```
 OverrideRuntimeVersionCheck=true
 RECENT_LOGON_STRING_ARRAY1=[hr@localhost\:1521\:MZVDW]hr\:***\:localhost\:1521\:MZVDW\:\:hps
 REPOS_DB_VERSION_ALLOWED=Oracle 10g, Oracle 11g
 OverrideRepositoryVersionCheck=true
+```
 
-# For the Control Center incopatibility Error you need to add the following line in **Runtime.Properties** 
- 
+3. For the Control Center incompatibility Error you need to add the following line in **Runtime.Properties** 
+```
  property.RuntimePlatform.0.skip_version_check = true
+```
 
-# 5. Open the Design Center
+# 5. Setup the Design Center on the Server side
 1. Open the design center from the new standalone owb client home
 
-*IF you want to display your client in English: 
+> IF you want to display your client in English: 
 Edit the file: $ORACLE_HOME/ide/bin/ide.conf
-By adding the following line: AddVMOption -Duser.language=en*
+By adding the following line: AddVMOption -Duser.language=en
 
-2. Logon to the Workspace with the Workspace owner (or the user)
-e.g. MZV_ETL
-  Open the basic Windows:
-     View -> Projects Navigator (metadata on design owb objects, sources and targets)
-	 View -> Locations Navigator (define connections for sources and targets - for the entire workspace and not just the project)
-	 View -> Global Navigator (manages objects that are common to all projects in a workspace. e.g. Public Transformations or Public Data Rules)
+2. Logon to the Workspace with the Workspace owner (or the user) e.g. MZV_ETL
+  
+Open the basic Windows:
+* View -> Projects Navigator (metadata on design owb objects, sources and targets)
+* View -> Locations Navigator (define connections for sources and targets - for the entire workspace and not just the project)
+* View -> Global Navigator (manages objects that are common to all projects in a workspace. e.g. Public Transformations or Public Data Rules)
 	 
-  Rename the default Project MY_PROJECT
-     e.g. to MY_ETL
+3. Rename the default Project MY_PROJECT e.g. to MY_ETL
 	 
-  Create a Module [data source or Warehouse target]
-     necessary to create a module to hold our source metadata. It is an object in the Design Center that acts as a storage location for the various definitions and help us logically group them. (e.g. File modules or Database modules (oracle and non-oracle))
+4. Create a Module [data source or Warehouse target] necessary to create a module to hold our source metadata. It is an object in the Design Center that acts as a storage location for the various definitions and help us logically group them. (e.g. File modules or Database modules (oracle and non-oracle))
 	 
-	(Oracle Database Module (for source))
-	Databases -> Oracle rclick-> New Oracle Module
-	Name: SRC_MZVDW_HR
-	Type: Data Source
-	Desc: Module to hold the DWHDB source tables
-	
-	[Edit Connection Information]
-	Name: SRC_MZVDW_HR_LOCATION
-	username: hr
-	host: localhost
-	port: 1521
-	service name: MZVDW
-	
-	Test connection
-	
-  Import Source Metadata (Tables)
-     In the Project Explorer, r.click the source Module -> Import
+5. Import Source Metadata (Tables)
+In the Project Explorer, r.click the source Module -> Import
 	 give the password for the connection, test and the Import Metadata Wizard will start
 	 - Select level to check for FK dependencies
 	 - The already imported tables will be displayed in bold but we can reimport them to pick up any changes
 	 
-  Import Source Metadata (CSV Files)	 
-	 Create a new Module to contain the file definitions by r.clicking on the Files node in Projects Explorer -> New Flat File Module,
-	 provide a Name, eg. CSV_FILES
-	 Edit the Location, it only asks for a name,a description, and the path to the folder where the files are. (General or FTP)
-	 
-	 The FTP option can be used if the file we need is located on another computer. We will need to know the name of the computer, and have a logon username and password to access that computer. Also we ll need the path to the location of the file.
-	 
-	 Just set here the folder path where the csv file is. (check the Import after finish)
-	 
-	 Import Metadata Wizard -> Add Sample File -> Countries.csv
-	 View Sample File -> Import (opens the Flat File Sample Wizard)
- 
- Creating target user and module
+6. Create target user and module
  lets say the target schema is MZV_ETL
  Check in Global Explorer -> Security -> users (you see the users granted the role OWB_USER)
  Create a new db Module
  Name: Staging
  Edit the Location (MZV_ETL)
+etc...
  
  -------------------
  Useful scripts
